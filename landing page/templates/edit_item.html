@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt Admin - Edit Item</title>
+
+    <style>
+        /* Variables for easy color changes */
+        :root {
+            --primary-blue: #1C007E; /* Dark blue background */
+            --accent-blue: #0E004B;  /* Slightly darker blue for inner elements */
+            --accent-gold: #FFC300;  /* Yellow/Gold border color */
+            --text-color: #FFFFFF;   /* White text */
+        }
+
+        body {
+            background-color: var(--accent-blue); /* A darker blue for the page background */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Modal/Form Container --- */
+        .edit-item-details-form {
+            background-color: var(--primary-blue);
+            width: 90%;
+            max-width: 800px;
+            padding: 20px;
+            border: 3px solid var(--accent-gold);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            color: var(--text-color);
+        }
+
+        /* --- Header Section --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h3 {
+            margin: 0;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        /* --- Main Content Layout --- */
+        .content-area {
+            display: flex;
+            gap: 30px; /* Space between photo and form */
+        }
+
+        /* --- 1. Photo Section --- */
+        .photo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 200px; /* Fixed width for the photo column */
+            flex-shrink: 0;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 180px;
+            border: 3px solid var(--accent-gold);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .replace-photo-button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 5px;
+        }
+
+        /* --- 2. Form Fields Section --- */
+        .form-fields {
+            flex-grow: 1;
+            display: grid;
+            /* Create a grid for input rows: label, then the input itself */
+            grid-template-columns: auto 1fr;
+            gap: 15px 10px; /* Vertical and horizontal gap between grid items */
+            align-items: center;
+        }
+
+        .input-row {
+            display: contents; /* Makes the children act as if they are direct children of the grid */
+        }
+
+        .input-row label,
+        .status-group label:first-child,
+        .location-group label,
+        .date-reported-group label {
+            text-align: right;
+            padding-right: 10px;
+            white-space: nowrap; /* Prevents labels from wrapping */
+            color: #e3c96f;
+        }
+
+        .styled-input {
+            background-color: var(--primary-blue);
+            border: 2px solid var(--accent-gold);
+            color: var(--text-color);
+            padding: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 5px;
+        }
+
+        /* Adjusting the grid layout for specific multi-element rows */
+        .status-and-location {
+            grid-column: 2 / 3; /* Span the whole input column */
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-and-location label {
+            text-align: left !important; /* Override the right alignment for inputs in this row */
+            padding-right: 0 !important;
+        }
+
+        .status-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .location-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .location-group .styled-input {
+            flex-grow: 1;
+        }
+
+        /* --- Status Toggle Styling (Found/Lost) --- */
+        .status-toggle-container {
+            display: flex;
+            border: 2px solid var(--accent-gold);
+            border-radius: 5px;
+            overflow: hidden; /* Keeps the inner buttons flush with the container border */
+            align-items: center;
+        }
+
+        .status-toggle-container input[type="radio"] {
+            display: none; /* Hide the actual radio buttons */
+        }
+
+        .status-button {
+            padding: 5px 15px;
+            cursor: pointer;
+            background-color: var(--primary-blue);
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        /* Style for the currently selected status */
+        .status-toggle-container input[type="radio"]:checked + .status-button {
+            background-color: var(--accent-gold);
+            color: var(--primary-blue); /* Text color changes to dark blue */
+            font-weight: bold;
+        }
+
+        /* --- Description and Date Section --- */
+
+        .description-row {
+            grid-column: 1 / 3; /* Span both label and input columns */
+            display: flex;
+            align-items: flex-start; /* Align label to the top of the textarea */
+            gap: 10px;
+            margin-top: 15px; /* Add some space above the description */
+        }
+
+        .description-row label {
+            padding-top: 10px; /* Align label with the top of the textarea */
+        }
+
+        .description-and-date {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .styled-textarea {
+            resize: none;
+            height: 150px; /* Tall box as shown in image */
+            background-color: var(--primary-blue);
+            border: 3px solid var(--accent-gold); /* Thicker border for the big box */
+            color: var(--text-color);
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 5px;
+            flex-grow: 1;
+            margin-bottom: 10px;
+        }
+
+        .date-reported-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            align-self: flex-end; /* Push date to the bottom right */
+        }
+
+        .date-reported-group label {
+            text-align: right;
+            padding-right: 10px;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            grid-column: 1 / 3;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #e3c96f;
+            color: #00237f;
+        }
+
+        .save-btn:hover {
+            background: #ffd700;
+            color: #00237f;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            color: #00237f;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .cancel-btn:hover {
+            background: #999;
+        }
+
+        /* Media query for smaller screens (e.g., mobile) */
+        @media (max-width: 650px) {
+            .content-area {
+                flex-direction: column; /* Stack photo and form vertically */
+            }
+
+            .photo-section {
+                width: 100%;
+                order: -1; /* Move the photo section above the form fields */
+            }
+
+            .form-fields {
+                grid-template-columns: 1fr; /* Stack everything into a single column */
+            }
+
+            .input-row {
+                grid-column: 1 / 2;
+                display: block; /* Revert to block layout for single column */
+            }
+
+            .input-row label,
+            .status-group label:first-child,
+            .location-group label,
+            .date-reported-group label {
+                text-align: left; /* Align labels left on mobile */
+                padding-right: 0;
+                display: block; /* Make labels take up a full line */
+                margin-bottom: 5px;
+            }
+
+            .status-and-location {
+                flex-direction: column; /* Stack status and location */
+                align-items: flex-start;
+                gap: 15px;
+                grid-column: 1 / 2;
+            }
+
+            .status-group, .location-group {
+                width: 100%;
+            }
+
+            .description-row {
+                grid-column: 1 / 2;
+                flex-direction: column; /* Stack description label and content */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="edit-item-details-form">
+    <form action="/update-item" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="item_id" value="{{ item.item_id }}">
+        <input type="file" id="photo" name="photo" style="display:none;">
+
+        <div class="header">
+            <h3>Edit Item</h3>
+            <a href="/item-management" class="close-button">Cancel</a>
+        </div>
+
+        <div class="content-area">
+
+            <div class="photo-section">
+                <div class="photo-placeholder"></div>
+                <button type="button" class="replace-photo-button" onclick="document.getElementById('photo').click()">Replace Photo</button>
+            </div>
+
+            <div class="form-fields">
+
+                <div class="input-row">
+                    <label for="item-name">Item name:</label>
+                    <input type="text" id="item-name" name="name" class="styled-input" value="{{ item.name }}">
+                </div>
+
+                <div class="input-row">
+                    <label for="category">Category:</label>
+                    <input type="text" id="category" name="category" class="styled-input" value="{{ item.category }}">
+                </div>
+
+                <div class="input-row">
+                    <label for="officer-name">Officer name:</label>
+                    <input type="text" id="officer-name" name="officer_name" class="styled-input" value="{{ item.officer_name }}">
+                </div>
+
+                <div class="input-row">
+                    <label for="organization">Organization posted:</label>
+                    <input type="text" id="organization" name="organization" class="styled-input" value="{{ item.organization }}">
+                </div>
+
+                <div class="input-row">
+                    <label for="organization-email">Organization contact (email):</label>
+                    <input type="email" id="organization-email" name="organization_email" class="styled-input" value="{{ item.organization_email }}">
+                </div>
+
+                <div class="input-row">
+                    <label for="organization-office-address">Organization office address:</label>
+                    <input type="text" id="organization-office-address" name="organization_office_address" class="styled-input" value="{{ item.organization_office_address }}">
+                </div>
+
+                <div class="status-and-location">
+
+                    <div class="input-group status-group">
+                        <label>Status:</label>
+                        <select name="status" class="styled-input">
+                            <option value="Found" {% if item.status == 'Found' %}selected{% endif %}>Found</option>
+                            <option value="Lost" {% if item.status == 'Lost' %}selected{% endif %}>Lost</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group location-group">
+                        <label for="location">Location:</label>
+                        <input type="text" id="location" name="location" class="styled-input" value="{{ item.location }}">
+                    </div>
+                </div>
+
+                <div class="description-row">
+                    <label for="description">Description:</label>
+                    <div class="description-and-date">
+                        <textarea id="description" name="description" class="styled-textarea">{{ item.description }}</textarea>
+
+                        <div class="date-reported-group">
+                            <label for="date-reported">Date reported:</label>
+                            <input type="date" id="date-reported" name="date_reported" class="styled-input" value="{{ item.date_reported }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button type="submit" class="btn save-btn">Save Changes</button>
+                    <a href="/item-management" class="btn cancel-btn">Cancel</a>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+// Prevent back navigation while logged in
+window.history.pushState(null, null, window.location.href);
+window.onpopstate = function () {
+    window.history.go(1);
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt Admin - Delete Claim</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(0,0,70,0.85), rgba(0,0,70,0.85)), url('/static/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: rgba(0,0,70,0.85);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo h2 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      margin: 0;
+    }
+
+    .menu a {
+      display: block;
+      padding: 12px;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .menu a:hover,
+    .menu .active {
+      background-color: #004494;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px 30px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+      font-size: 32px;
+      color: #fff;
+    }
+
+    .confirm-box {
+      background: rgba(0,0,70,0.85);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.3);
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .confirm-box h2 {
+      color: #e3c96f;
+      margin-bottom: 20px;
+    }
+
+    .item-details {
+      background: #003c8c;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .item-details p {
+      margin: 5px 0;
+      color: #ccc;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .delete-btn {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    .cancel-btn {
+      background: #ccc;
+      color: #00237f;
+    }
+
+    .cancel-btn:hover {
+      background: #999;
+    }
+
+    .logout-btn {
+      background: #e3c96f;
+      border: none;
+      color: #00237f;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #ffd700;
+      color: #00237f;
+    }
+
+    .logo a {
+      text-decoration: none;
+      color: inherit;
+    }
+  </style>
+</head>
+<body>
+
+ <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a href="/">
+      <div class="logo">
+        <img src="/static/logo1.png" alt="logo1" height="40">
+        <h2>
+          Find<img src="/static/logo2.png" alt="logo2" height="30" style="vertical-align:middle; margin-left: -12px; margin-top: -20px;">t
+        </h2>
+      </div>
+    </a>
+    <div class="menu">
+      <h1>Dashboard</h1>
+      <a href="/dashboard">Overview</a>
+      <a href="/item-management">Item Management</a>
+      <a href="/claim-management" class="active">Claim Management</a>
+      <a href="/report-item">Report an Item</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <h1>Delete Claim</h1>
+      <!-- Logout button -->
+      <button onclick="handleLogout()" class="logout-btn">Logout</button>
+    </div>
+
+    <div class="confirm-box">
+      <h2>Confirm Deletion</h2>
+      <p>Are you sure you want to delete this claim? This action cannot be undone.</p>
+
+      <div class="item-details">
+        <p><strong>Claimant Name:</strong> {{ claim.claimant_name }}</p>
+        <p><strong>Student ID:</strong> {{ claim.student_id }}</p>
+        <p><strong>Item Name:</strong> {{ claim.item_name }}</p>
+        <p><strong>Status:</strong> {{ claim.status }}</p>
+        <p><strong>Date Reported:</strong> {{ claim.date_reported }}</p>
+        <p><strong>Description:</strong> {{ claim.description }}</p>
+      </div>
+
+      <div class="buttons">
+        <form action="/delete-claim" method="POST" style="display: inline;">
+          <input type="hidden" name="claim_id" value="{{ claim.claim_id }}">
+          <button type="submit" class="btn delete-btn">Delete Claim</button>
+        </form>
+        <a href="/claim-management" class="btn cancel-btn" style="text-decoration: none; display: inline-block; text-align: center; line-height: 44px;">Cancel</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Configuration Variables - **MUST BE UPDATED**
+    // =========================================================================
+
+    // 1. The URL path of your application's home page (e.g., '/', '/index.html').
+    const HOME_PAGE_URL = '/';
+
+    // 2. The URL path to your server-side endpoint that destroys the session
+    //    (e.g., '/api/logout.php' or '/api/logout').
+    const LOGOUT_ENDPOINT = '/logout';
+
+    // =========================================================================
+    // Core Logout Function
+    // =========================================================================
+
+    /**
+     * Handles the secure logout process:
+     * 1. Pings the server to destroy the session.
+     * 2. Cleans up client-side data (e.g., localStorage tokens).
+     * 3. Manipulates browser history to prevent the back button from returning
+     * to the dashboard.
+     * 4. Redirects the user to the configured home page.
+     */
+    async function handleLogout() {
+        console.log("Starting secure logout procedure...");
+
+        try {
+            // --- STEP 1: Server-Side Session Invalidation ---
+            // Send a request to the server to destroy the session (using cookies
+            // or other session management).
+            const response = await fetch(LOGOUT_ENDPOINT, {
+                method: 'POST',
+                // Include credentials if your server relies on session cookies
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+              console.warn(`Server logout endpoint responded with status: ${response.status}. Continuing client cleanup.`);
+            }
+
+            // --- STEP 2: Client-Side Data Cleanup ---
+            // Remove authentication tokens or user details stored locally.
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userId');
+            // Add more local storage items to clear as necessary...
+
+            console.log("Client-side authentication data cleared.");
+
+        } catch (error) {
+            // If the server call fails (e.g., network error), we still proceed
+            // to get the user off the secure page.
+            console.error("Network error during server logout. Proceeding with client redirect.", error);
+        }
+
+        // --- STEP 3: Browser History Manipulation (Prevents Back Button Access) ---
+        // This replaces the current dashboard URL in history with the home page URL.
+        window.history.replaceState(null, '', HOME_PAGE_URL);
+
+        console.log("Browser history modified to block dashboard access.");
+
+        // --- STEP 4: Redirect to the Home Page ---
+        // Use .replace() to navigate, which prevents the dashboard page from being
+        // left in the browser history stack for better security.
+        window.location.replace(HOME_PAGE_URL);
+    }
+  </script>
+
+</body>
+</html>

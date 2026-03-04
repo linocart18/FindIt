@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt Admin - Report an Item</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(0,0,70,0.85), rgba(0,0,70,0.85)), url('/static/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: rgba(0,0,70,0.85);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo h2 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      margin: 0;
+    }
+
+    .logo a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .menu a {
+      display: block;
+      padding: 12px;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .menu a:hover,
+    .menu .active {
+      background-color: #004494;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      flex: 1;
+      padding: 20px 30px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+      font-size: 32px;
+      color: #fff;
+    }
+
+    .report-box {
+      background: rgba(0,0,70,0.6);
+      padding: 60px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(0,0,0,0.4);
+    }
+
+    .report-box h1 {
+      font-size: 36px;
+      margin-bottom: 30px;
+      color: #fff;
+    }
+
+    .report-btn {
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd700;
+      background: transparent;
+      border: 2px solid #ffd700;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .report-btn:hover {
+      background: #ffd700;
+      color: #002d6a;
+    }
+
+    /* POPUP MODAL */
+    #reportModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,70,0.95);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #00237f;
+      border: 3px solid #e3c96f;
+      padding: 30px;
+      border-radius: 15px;
+      width: 900px; /* LANDSCAPE WIDTH */
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      position: relative;
+      display: flex;
+      gap: 30px;
+    }
+
+    /* X BUTTON */
+    .close-x {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #e3c96f;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .close-x:hover {
+      color: white;
+    }
+
+    .modal-content h2 {
+      color: #e3c96f;
+      margin-bottom: 20px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .column {
+      flex: 1;
+    }
+
+    label {
+      font-weight: bold;
+      color: #e3c96f;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+
+    input[type="file"] {
+      background: #fff;
+      color: #00237f;
+      padding: 5px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 2px solid #e3c96f;
+      color: #e3c96f;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+      background: #e3c96f;
+      color: #00237f;
+    }
+
+    .logout-btn {
+      background: #e3c96f;
+      border: none;
+      color: #00237f;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #ffd700;
+      color: #00237f;
+    }
+
+    /* --- New Form Styles --- */
+    /* Variables for easy color changes */
+    :root {
+        --primary-blue: #1C007E; /* Dark blue background */
+        --accent-blue: #0E004B;  /* Slightly darker blue for inner elements */
+        --accent-gold: #FFC300;  /* Yellow/Gold border color */
+        --text-color: #FFFFFF;   /* White text */
+    }
+
+    /* --- Modal/Form Container --- */
+    .report-item-form {
+        background-color: var(--primary-blue);
+        width: 90%;
+        max-width: 900px;
+        padding: 20px;
+        border: 3px solid var(--accent-gold);
+        border-radius: 10px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        color: var(--text-color);
+    }
+
+    /* --- Header Section --- */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .header h3 {
+        margin: 0;
+    }
+
+    .close-button {
+        background: none;
+        border: none;
+        color: var(--text-color);
+        font-size: 24px;
+        cursor: pointer;
+        padding: 5px 10px;
+    }
+
+    /* --- Main Content Layout (Two Columns) --- */
+    .form-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 40px;
+    }
+
+    /* --- Column Styling --- */
+    .left-column, .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* --- Input Group Styling --- */
+    .input-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .input-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #e3c96f;
+    }
+
+    .styled-input, .styled-textarea, .styled-select, .file-input-container input[type="text"] {
+        background-color: var(--primary-blue);
+        border: 2px solid var(--accent-gold);
+        color: var(--text-color);
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 5px;
+    }
+
+    .styled-textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    /* Custom styling for the dropdown arrow */
+    .styled-select {
+        appearance: none;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="%23FFC300"><path d="M7 10l5 5 5-5z"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 30px; /* Make space for the arrow */
+    }
+
+    /* --- Date Picker Styling --- */
+    .date-input-container {
+        display: flex;
+        align-items: center;
+    }
+
+    .date-input-container input[type="date"] {
+        /* Styling to match other inputs */
+        padding: 8px 10px;
+        border: 2px solid var(--accent-gold);
+        background-color: var(--primary-blue);
+        color: var(--text-color);
+        border-radius: 5px;
+    }
+
+    /* --- File Upload Styling (Simulated) --- */
+    .file-input-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .file-input-container input[type="file"] {
+        display: none; /* Hide native file input */
+    }
+
+    .custom-file-button {
+        background-color: var(--accent-gold);
+        color: var(--primary-blue);
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .file-name-display {
+        flex-grow: 1;
+        padding: 10px;
+        border: 2px solid var(--accent-gold);
+        border-radius: 5px;
+        color: #999; /* Placeholder text color */
+    }
+
+    /* --- Submit Button --- */
+    .submit-button-container {
+        grid-column: 2 / 3; /* Forces button to the right column */
+        align-self: flex-end; /* Pushes button to the bottom of the column */
+    }
+
+    .submit-report-button {
+        background-color: var(--accent-gold);
+        color: var(--primary-blue);
+        padding: 12px 30px;
+        font-size: 1.2em;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        transition: opacity 0.2s;
+    }
+
+    .submit-report-button:hover {
+        background: #ffd700;
+        color: #00237f;
+    }
+
+    /* --- Responsive Adjustments --- */
+    @media (max-width: 650px) {
+        .form-content {
+            grid-template-columns: 1fr; /* Stack into a single column */
+            gap: 20px;
+        }
+
+        .submit-button-container {
+            grid-column: 1 / 2;
+            order: 10; /* Move button to the very bottom */
+            margin-top: 20px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a href="/">
+      <div class="logo">
+        <img src="/static/logo1.png" alt="logo1" height="40">
+        <h2>
+          Find<img src="/static/logo2.png" alt="logo2" height="30" style="vertical-align:middle; margin-left: -12px; margin-top: -20px;">t
+        </h2>
+      </div>
+    </a>
+
+    <div class="menu">
+      <h1>Dashboard</h1>
+      <a href="/dashboard">Overview</a>
+      <a href="/item-management">Item Management</a>
+      <a href="/claim-management">Claim Management</a>
+      <a href="/report-item" class="active">Report an Item</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <h1>Report an Item</h1>
+      <!-- Logout button -->
+      <form action="/logout" method="POST">
+        <button type="submit" class="logout-btn">Logout</button>
+      </form>
+    </div>
+
+    <div style="display: flex; justify-content: center; align-items: center; height: calc(100vh - 120px);">
+      <div class="report-box">
+        <h1>Report a Lost or Found Item</h1>
+        <button class="report-btn" onclick="openReport()">Report an Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP FORM MODAL -->
+  <div id="reportModal">
+    <div class="report-item-form">
+        <div class="header">
+            <h3>Report Item</h3>
+            <button class="close-button" onclick="closeReport()">&times;</button>
+        </div>
+
+        <form action="/submit" method="POST" enctype="multipart/form-data" class="form-content">
+            <div class="left-column">
+                <div class="input-group">
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" name="item_name" class="styled-input" placeholder="Enter item name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="category">Category</label>
+                    <input type="text" id="category" name="category" class="styled-input" placeholder="e.g. Electronics, Clothing" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" class="styled-select">
+                        <option value="Found" selected>Found</option>
+                        <option value="Lost">Lost</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="date-reported">Date Reported</label>
+                    <div class="date-input-container">
+                        <input type="date" id="date-reported" name="date_reported" class="styled-input" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="reported-by">Reported By</label>
+                    <input type="text" id="reported-by" name="reported_by" class="styled-input" placeholder="Your name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="organization">Organization</label>
+                    <input type="text" id="organization" name="organization" class="styled-input" placeholder="e.g. Security, Front Desk, Student" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="organization_email">Organization Contact (Email)</label>
+                    <input type="email" id="organization_email" name="organization_email" class="styled-input" placeholder="e.g. security@university.edu" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="organization_office_address">Organization Office Address</label>
+                    <input type="text" id="organization_office_address" name="organization_office_address" class="styled-input" placeholder="e.g. MIS, Second Floor" required>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="input-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" class="styled-input" placeholder="Where was it found or lost?" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" class="styled-textarea" placeholder="Describe the item..." required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Replace Photo</label>
+                    <div class="file-input-container">
+                        <label for="file-upload" class="custom-file-button">Browse...</label>
+                        <input type="file" id="file-upload" name="photo" onchange="document.getElementById('file-name-display').textContent = this.files[0] ? this.files[0].name : 'No file selected.';">
+                        <span id="file-name-display" class="file-name-display">No file selected.</span>
+                    </div>
+                </div>
+
+                <div class="submit-button-container">
+                    <button type="submit" class="submit-report-button">Submit Report</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+  <script>
+    // Prevent back navigation while logged in
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+        window.history.go(1);
+    };
+
+    // =========================================================================
+    // Configuration Variables - **MUST BE UPDATED**
+    // =========================================================================
+
+    // 1. The URL path of your application's home page (e.g., '/', '/index.html').
+    const HOME_PAGE_URL = '/';
+
+    // 2. The URL path to your server-side endpoint that destroys the session
+    //    (e.g., '/api/logout.php' or '/api/logout').
+    const LOGOUT_ENDPOINT = '/logout';
+
+    // =========================================================================
+    // Core Logout Function
+    // =========================================================================
+
+    /**
+     * Handles the secure logout process:
+     * 1. Pings the server to destroy the session.
+     * 2. Cleans up client-side data (e.g., localStorage tokens).
+     * 3. Manipulates browser history to prevent the back button from returning
+     * to the dashboard.
+     * 4. Redirects the user to the configured home page.
+     */
+    async function handleLogout() {
+        console.log("Starting secure logout procedure...");
+
+        try {
+            // --- STEP 1: Server-Side Session Invalidation ---
+            // Send a request to the server to destroy the session (using cookies
+            // or other session management).
+            const response = await fetch(LOGOUT_ENDPOINT, {
+                method: 'POST',
+                // Include credentials if your server relies on session cookies
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+              console.warn(`Server logout endpoint responded with status: ${response.status}. Continuing client cleanup.`);
+            }
+
+            // --- STEP 2: Client-Side Data Cleanup ---
+            // Remove authentication tokens or user details stored locally.
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userId');
+            // Add more local storage items to clear as necessary...
+
+            console.log("Client-side authentication data cleared.");
+
+        } catch (error) {
+            // If the server call fails (e.g., network error), we still proceed
+            // to get the user off the secure page.
+            console.error("Network error during server logout. Proceeding with client redirect.", error);
+        }
+
+        // --- STEP 3: Browser History Manipulation (Prevents Back Button Access) ---
+        // This replaces the current dashboard URL in history with the home page URL.
+        window.history.replaceState(null, '', HOME_PAGE_URL);
+
+        console.log("Browser history modified to block dashboard access.");
+
+        // --- STEP 4: Redirect to the Home Page ---
+        // Use .replace() to navigate, which prevents the dashboard page from being
+        // left in the browser history stack for better security.
+        window.location.replace(HOME_PAGE_URL);
+    }
+
+    const reportModal = document.getElementById("reportModal");
+
+    function openReport() {
+      reportModal.style.display = "flex";
+    }
+
+    function closeReport() {
+      reportModal.style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

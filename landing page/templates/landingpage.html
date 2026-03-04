@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FindIt Clone</title>
+    <style>
+        /* --- General Reset & Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #001b71; /* Darker blue background for the entire page */
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Main Content Container --- */
+        .main-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            background: #001b71; /* The main dark blue color */
+            position: relative;
+            /* Optional: Add a subtle background image/pattern if you have one */
+            /* background: url('/static/bg.jpg') no-repeat center center / cover;
+            filter: brightness(0.7); */
+        }
+
+        /* --- Hero Section (Left Side) --- */
+        .hero-section {
+            width: 65%; /* Allocate space for the left side content */
+            height: 100%;
+            padding: 100px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+            overflow: hidden; /* To keep the magnifying glass light flare contained */
+        }
+
+        .hero-text {
+            max-width: 450px;
+            z-index: 2; /* Keep text above the magnifying glass */
+        }
+
+        .hero-text h1 {
+            font-size: 70px;
+            font-weight: bold;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: #e3c96f; /* Gold text color */
+        }
+
+        .hero-text p {
+            font-size: 16px;
+            color: #fff;
+            margin-top: -10px;
+        }
+
+        /* The View Items button is removed based on the new design */
+        /* and integrated into the Admin Login panel as 'Continue as Guest' */
+
+        /* --- Admin Login Panel (Right Side) --- */
+        .admin-login-panel {
+            width: 35%; /* Allocate space for the right side login panel */
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #00237f; /* Slightly lighter blue for the panel background */
+            position: relative;
+        }
+
+        .login-box {
+            width: 90%;
+            max-width: 380px;
+            padding: 30px;
+            background: #001b71; /* Dark blue background for the box itself */
+            border: 4px solid #e3c96f; /* Gold border */
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px; /* Space for the guest button */
+        }
+
+        .login-box h2 {
+            font-size: 30px;
+            color: #e3c96f;
+            margin-bottom: 30px;
+        }
+
+        .login-box input[type="text"],
+        .login-box input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e3c96f;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 18px;
+            outline: none;
+        }
+
+        .login-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e3c96f;
+            border-radius: 10px;
+            font-size: 20px;
+            color: #001b71;
+            cursor: pointer;
+            background: #e3c96f;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .login-button:hover {
+            background: #f4d076;
+        }
+
+        .guest-button {
+            width: 90%;
+            max-width: 380px;
+            padding: 15px;
+            border: 2px solid #e3c96f;
+            border-radius: 10px;
+            font-size: 20px;
+            color: #e3c96f;
+            cursor: pointer;
+            background: transparent;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.3s;
+            display: block;
+        }
+
+        .guest-button:hover {
+            background: rgba(227, 201, 111, 0.1);
+        }
+
+        /* --- Recent Items (Moved and Restyled) --- */
+        .recent-items {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .recent-items p {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #e3c96f; /* Gold text for "Recently Posted Items" */
+            font-weight: bold;
+        }
+
+        .items-grid {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-start;
+        }
+
+        .item-box {
+            position: relative;
+            border: 4px solid #e3c96f; /* Gold border */
+            border-radius: 10px;
+            width: 120px;
+            height: 120px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white; /* Background for images */
+        }
+
+        .item-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            bottom: 0; /* Changed position to bottom left */
+            left: 0;
+            background: rgba(0,27,113,0.95);
+            padding: 3px 8px;
+            font-size: 12px;
+            border-radius: 0 5px 0 0; /* Only top-right border radius */
+            font-weight: bold;
+            color: #e3c96f;
+            display: none; /* Removed for a cleaner look like the image, but kept structure */
+        }
+
+        /* --- Magnifying Glass (Modified and Repositioned) --- */
+        .magnifying-glass-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-60%, -50%);
+            z-index: 1;
+            /* Adjust the size and position of the container to match the image */
+            width: 700px;
+            height: 700px;
+            opacity: 0.7; /* Make it a bit more subtle */
+            pointer-events: none; /* Prevents interference with clicks */
+        }
+
+        .search {
+            transform-origin: 40% 40%;
+            /* Removed rotation for a static image look */
+            /* animation: rotation 3s infinite linear; */
+            position: absolute;
+            top: 20px; /* Adjust as needed */
+            left: 10px; /* Adjust as needed */
+            transform: scale(3.5) rotate(-15deg); /* Scaled up to be a large background element */
+        }
+
+        .search__glass {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            border: solid 2px #e3c96f;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #001b71; /* Match the body background to make it look like a lens */
+            box-shadow: 0 0 50px 20px rgba(255, 255, 255, 0.5); /* Light flare effect */
+
+            /* Remove the rotation animation from the glass */
+            /* animation: rotation 3s infinite linear reverse; */
+        }
+
+        /* Removed the text inside the glass */
+        .search__glass__paper__text {
+           display: none;
+        }
+
+        .search__handle {
+            width: 14px;
+            height: 100px; /* Made the handle longer to fit the scale */
+            margin: 0 auto;
+            background-color: #e3c96f;
+            border-radius: 0 0 7px 7px;
+            transform-origin: 50% -95px; /* Adjusted origin for the longer handle */
+            transform: rotate(-20deg);
+            /* Removed the second rotation animation */
+            /* animation: rotation2 3s infinite cubic-bezier(.4,.5,.6,.5); */
+            position: absolute;
+            bottom: -100px; /* Position relative to glass */
+            left: 50%;
+            transform: translateX(-50%) rotate(25deg);
+        }
+
+        /* --- Loader Styles (Kept hidden by default) --- */
+        .loader-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,27,113,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        /* Remove the old rotation keyframes if not using them */
+        /* @keyframes rotation, @keyframes rotation2 */
+
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <section class="hero-section">
+
+            <div class="magnifying-glass-container">
+                <div class="search">
+                    <div class="search__glass">
+                        </div>
+                    <div class="search__handle"></div>
+                </div>
+            </div>
+
+            <div class="hero-text">
+                <h1>
+                    Find it.<br>
+                    Claim it.<br>
+                    Secure it.
+                </h1>
+                <p>Verified by your department organizations and the Supreme Student Council.</p>
+            </div>
+
+            <div class="recent-items">
+                <p>Recently Posted Items</p>
+                <div class="items-grid">
+                    {% for item in recent_items[:3] %}
+                        <div class="item-box">
+                            <a href="/home?item={{ item.item_id }}">
+                                {% if item.photo_path %}
+                                    {% if loop.index == 1 %}
+                                        <img src="https://via.placeholder.com/120/000000/FFFFFF?text=Umbrella" alt="Umbrella" />
+                                    {% elif loop.index == 2 %}
+                                        <img src="https://via.placeholder.com/120/000000/FFFFFF?text=Phone" alt="Phone" />
+                                    {% elif loop.index == 3 %}
+                                        <img src="https://via.placeholder.com/120/D93214/FFFFFF?text=Hat" alt="Hat" />
+                                    {% else %}
+                                         <img src="/static/uploads/{{ item.photo_path }}" alt="{{ item.name }}" />
+                                    {% endif %}
+                                {% else %}
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjY2NjIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5ObyBQaG90bzwvdGV4dD48L3N2Zz4=" alt="No Photo" />
+                                {% endif %}
+                            </a>
+                            <div class="status-badge">{{ item.status }}</div>
+                        </div>
+                    {% endfor %}
+                    {% for _ in range(3 - recent_items[:3]|length) %}
+                        <div class="item-box">
+                            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjY2NjIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5ObyBJdGVtPC90ZXh0Pjwvc3ZnPg==" alt="No item" />
+                            <div class="status-badge">N/A</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-login-panel">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <div class="login-box">
+                    <h2>Admin Login</h2>
+                    <form action="/admin_login" method="POST" style="width: 100%;">
+                        <input type="text" id="username" name="username" placeholder="Username" required />
+                        <input type="password" id="password" name="password" placeholder="Password" required />
+                        <button type="submit" class="login-button">Login</button>
+                    </form>
+                </div>
+                <a href="/home" class="guest-button">Continue as Guest</a>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="loader-overlay" id="loader">
+        <div class="search">
+            <div class="search__glass">
+                <div class="search__glass__paper__text">
+                    Searching Items...<br>
+                    <span class="text__highlight" id="percentComplete">0%</span>
+                </div>
+            </div>
+            <div class="search__handle"></div>
+        </div>
+    </div>
+
+    <script>
+        // NOTE: The original search functionality is tied to 'searchInput', which is now removed from the HTML.
+        // I am providing a simplified script that will redirect the 'Continue as Guest' button
+        // and keep the original loader logic in case you reintroduce a search bar or need it elsewhere.
+
+        const guestButton = document.querySelector(".guest-button");
+        if (guestButton) {
+            guestButton.addEventListener("click", function(event) {
+                event.preventDefault();
+                // Simple redirect for guest access
+                window.location.href = "/home";
+            });
+        }
+
+        // ** The original search logic below is now defunct as 'searchInput' is removed.
+        // I recommend removing it completely, but I'm keeping it commented out for reference. **
+
+        /*
+        const searchInput = document.getElementById("searchInput");
+        const loader = document.getElementById("loader");
+        const percentDom = document.getElementById("percentComplete");
+
+        if (searchInput) {
+             searchInput.addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    const query = searchInput.value.trim();
+                    if (query) {
+                        // Show loader
+                        loader.style.display = "flex";
+                        let percent = 0;
+                        const interval = setInterval(() => {
+                            percent += Math.random() * 20;
+                            if (percent >= 100) {
+                                percent = 100;
+                                clearInterval(interval);
+                                setTimeout(() => {
+                                    window.location.href = `/home?search=${encodeURIComponent(query)}`;
+                                }, 500);
+                            }
+                            percentDom.textContent = Math.floor(percent);
+                        }, 100);
+                    } else {
+                        window.location.href = "/home";
+                    }
+                }
+            });
+        }
+        */
+
+    </script>
+
+</body>
+</html>

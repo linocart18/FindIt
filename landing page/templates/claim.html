@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt Admin - Claim Management</title>
+
+  <style>
+    /* Variables for easy color changes - matching your existing theme */
+    :root {
+      --primary-blue: #1C007E; /* Dark blue background */
+      --accent-blue: #0E004B;  /* Slightly darker blue for the page body */
+      --accent-gold: #FFC300;  /* Yellow/Gold accent color */
+      --text-color: #FFFFFF;   /* White text */
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(0,0,70,0.85), rgba(0,0,70,0.85)), url('/static/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: rgba(0,0,70,0.85);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo h2 {
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      margin: 0;
+    }
+
+    .menu a {
+      display: block;
+      padding: 12px;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .menu a:hover,
+    .menu .active {
+      background-color: #004494;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      flex: 1;
+      padding: 20px 30px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+      font-size: 32px;
+      color: #fff;
+    }
+
+    .search-filter {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-filter input {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: none;
+      width: 240px;
+    }
+
+    .search-filter button {
+      background: #004494;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    /* TABLE BOX */
+    .table-box {
+      background: rgba(0,0,70,0.85);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      font-size: 15px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 15px;
+      color: #00b7ff;
+    }
+
+    td {
+      padding: 15px;
+      background: #003c8c;
+      border-top: 2px solid #004494;
+      border-bottom: 2px solid #004494;
+    }
+
+    tr.clickable-row {
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    tr.clickable-row:hover {
+      background-color: #004494 !important;
+    }
+
+    tr.clickable-row:hover td {
+      background-color: #004494;
+    }
+
+    tr td:first-child {
+      border-left: 2px solid #004494;
+      border-radius: 10px 0 0 10px;
+    }
+
+    tr td:last-child {
+      border-right: 2px solid #004494;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .actions a {
+      margin-right: 10px;
+      color: #ffd700;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .actions a:hover {
+      text-decoration: underline;
+    }
+
+    /* CLAIM DETAILS MODAL */
+    #claimModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,70,0.95);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* ACTIVITY LOG MODAL */
+    #logModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,70,0.95);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    #logModal .modal-content {
+      background-color: #1C007E;
+      width: 90%;
+      max-width: 600px;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      color: #FFFFFF;
+      line-height: 1.6;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    #logModal .modal-content h2 {
+      font-size: 2em;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-top: 0;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #FFC300;
+      padding-bottom: 5px;
+    }
+
+    .activity-list {
+      margin-top: 20px;
+    }
+
+    .activity-item {
+      background: rgba(255, 195, 0, 0.1);
+      border-left: 4px solid #FFC300;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+    }
+
+    .activity-item h4 {
+      margin: 0 0 5px 0;
+      color: #FFC300;
+      font-size: 1.1em;
+    }
+
+    .activity-item p {
+      margin: 5px 0;
+      color: #FFFFFF;
+    }
+
+    .activity-timestamp {
+      color: #CCCCCC;
+      font-size: 0.9em;
+    }
+
+    .no-activities {
+      text-align: center;
+      color: #CCCCCC;
+      font-style: italic;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background-color: #1C007E;
+      width: 90%;
+      max-width: 700px;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      color: #FFFFFF;
+      line-height: 1.6;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-content h2 {
+      font-size: 2em;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-top: 0;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #FFC300;
+      padding-bottom: 5px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 40px;
+    }
+
+    .item-information, .claimant-info, .verification-checklist {
+      grid-column: 1 / 3;
+    }
+
+    .officer-handling {
+      grid-column: 2 / 3;
+      margin-top: 5px;
+    }
+
+    .item-information {
+      grid-column: 1 / 2;
+    }
+
+    .section-heading {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-top: 25px;
+      margin-bottom: 5px;
+      border-bottom: 2px solid #FFC300;
+      padding-bottom: 5px;
+    }
+
+    .data-list p {
+      margin: 0;
+      padding: 2px 0;
+      font-size: 1em;
+    }
+
+    .officer-handling ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .verification-checklist .section-heading {
+      font-style: italic;
+    }
+
+    .checklist-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 5px 0;
+    }
+
+    .checkbox-indicator {
+      color: #FFC300;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .button-container {
+      grid-column: 1 / 3;
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .action-button {
+      padding: 10px 30px;
+      font-size: 1.1em;
+      font-weight: bold;
+      border: 3px solid #FFC300;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .action-button.view-log {
+      background-color: #FFC300;
+      color: #1C007E;
+    }
+
+    .action-button.back {
+      background-color: #1C007E;
+      color: #FFFFFF;
+    }
+
+    .action-button:hover {
+      opacity: 0.8;
+    }
+
+    @media (max-width: 600px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .item-info, .officer-handling, .claimant-info, .verification-checklist, .button-container {
+        grid-column: 1 / 2;
+      }
+
+      .button-container {
+        justify-content: space-around;
+      }
+    }
+
+    .logout-btn {
+      background: #e3c96f;
+      border: none;
+      color: #00237f;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #ffd700;
+      color: #00237f;
+    }
+
+    /* --- 1. The "Add Claimant" Button --- */
+    .add-claimant-button {
+      padding: 8px 16px;
+      font-size: 1em;
+      font-weight: bold;
+      background-color: #FFC300;
+      color: #1C007E; /* Dark blue text on yellow button */
+      border: none;
+      border-radius: 20px; /* Match logout button */
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.2s, transform 0.2s;
+      text-decoration: none; /* In case it's an anchor tag */
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    .add-claimant-button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    /* --- Modal/Pop-up Structure --- */
+    .modal-backdrop {
+      /* This is the overlay that dims the background */
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: none; /* Initially hidden */
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    /* --- 2. The "Add Claimant" Form Pop-up --- */
+    .add-claimant-form {
+      background-color: #1C007E;
+      width: 90%;
+      max-width: 800px;
+      padding: 30px;
+      border: 3px solid #FFC300;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      color: #FFFFFF;
+    }
+
+    /* --- Form Header --- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h3 {
+      margin: 0;
+      font-size: 1.8em;
+    }
+
+    .close-button {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 5px 10px;
+    }
+
+    /* --- Section Headings / Dividers --- */
+    .section-heading {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #FFC300;
+      padding-bottom: 5px;
+    }
+
+    /* --- Main Content Grid --- */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Two main columns */
+      gap: 20px 40px;
+    }
+
+    /* --- Item Information (Dropdown and Linked Data) --- */
+    .item-info-selector {
+      grid-column: 1 / 3; /* Full width row at the top */
+    }
+
+    .item-selection-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .item-selection-row label {
+      white-space: nowrap;
+    }
+
+    .item-info-data p {
+      margin: 5px 0;
+      padding: 0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .item-info-data span.value {
+      font-weight: bold;
+      color: var(--accent-gold);
+    }
+
+    /* Styles for the Item Dropdown and Inputs */
+    .styled-input, .styled-select {
+      background-color: var(--primary-blue);
+      border: 2px solid var(--accent-gold);
+      color: var(--text-color);
+      padding: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 5px;
+    }
+
+    .styled-select {
+      appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="%23FFC300"><path d="M7 10l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 10px top 50%;
+    }
+
+    /* --- Claimant Input Fields - MODIFIED TO STACK --- */
+    .claimant-inputs {
+      grid-column: 1 / 2; /* Left column */
+      display: flex;
+      flex-direction: column;
+      gap: 15px; /* Vertical space between input groups */
+    }
+
+    .input-group-stacked {
+      display: flex;
+      flex-direction: column;
+      gap: 5px; /* Small space between label and input */
+    }
+
+    .claimant-inputs label {
+      text-align: left; /* Labels align left */
+      font-weight: bold;
+    }
+
+    .styled-input {
+      background-color: #1C007E;
+      border: 2px solid #FFC300;
+      color: #FFFFFF;
+      padding: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 5px;
+    }
+
+    /* --- Verification Checklist (Editable Checkboxes) --- */
+    .verification-checklist {
+      grid-column: 2 / 3; /* Right column */
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    /* Custom Checkbox Styling (optional, uses native here for simplicity) */
+    .checklist-item input[type="checkbox"] {
+      margin-right: 10px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #FFC300;
+      background-color: #1C007E;
+      accent-color: #FFC300; /* Changes the checked color */
+    }
+
+    /* --- Action Buttons --- */
+    .button-container {
+      grid-column: 1 / 3; /* Span full width */
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .action-button {
+      padding: 10px 30px;
+      font-size: 1.1em;
+      font-weight: bold;
+      border: 3px solid #FFC300;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .action-button.submit {
+      background-color: #FFC300;
+      color: #1C007E;
+    }
+
+    .action-button.cancel {
+      background-color: #1C007E;
+      color: #FFFFFF;
+    }
+
+    /* --- Responsive Adjustments --- */
+    @media (max-width: 700px) {
+      .content-grid {
+        grid-template-columns: 1fr; /* Stack columns vertically on small screens */
+      }
+
+      .claimant-inputs, .verification-checklist {
+        grid-column: 1 / 2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <a href="/item-management">
+      <div class="logo">
+        <img src="/static/logo1.png" alt="logo1" height="40">
+        <h2>
+          Find<img src="/static/logo2.png" alt="logo2" height="30" style="vertical-align:middle; margin-left: -12px; margin-top: -20px;">t
+        </h2>
+      </div>
+    </a>
+
+    <div class="menu">
+      <h1>Dashboard</h1>
+      <a href="/dashboard">Overview</a>
+      <a href="/item-management">Item Management</a>
+      <a href="/claim-management" class="active">Claim Management</a>
+      <a href="/report-item">Report an Item</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <h1>Claim Management</h1>
+      <div>
+        <button class="add-claimant-button" onclick="document.getElementById('addClaimantModal').style.display = 'flex';">
+          Add Claimant
+        </button>
+        <!-- Logout button -->
+        <form action="/logout" method="POST" style="display: inline;">
+          <button type="submit" class="logout-btn">Logout</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <tr>
+          <th>Claimant Name</th>
+          <th>Student ID</th>
+          <th>Item</th>
+          <th>Date Reported</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        {% for claim in claims %}
+        <tr class="clickable-row" data-claim-id="{{ claim.claim_id }}">
+          <td>{{ claim.claimant_name }}</td>
+          <td>{{ claim.student_id }}</td>
+          <td>{{ claim.item_name }}</td>
+          <td>{{ claim.date_reported }}</td>
+          <td>{{ claim.status }}</td>
+          <td class="actions">
+            <a href="/claim/edit/{{ claim.claim_id }}">Edit</a> |
+            <a href="/claim/delete/{{ claim.claim_id }}">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <!-- CLAIM DETAILS MODAL -->
+  <div id="claimModal">
+    <div class="modal-content">
+      <h2 class="section-heading main-heading">Claim Details</h2>
+
+      <div class="content-grid">
+        <div class="item-information">
+          <h3 class="section-heading">Item Information</h3>
+          <div class="data-list">
+            <p>Item: <strong><span id="modal-item-name"></span></strong></p>
+            <p>Category: <strong><span id="modal-category"></span></strong></p>
+            <p>Description: <strong><span id="modal-description"></span></strong></p>
+            <p>Reported by: <strong><span id="modal-reported-by"></span></strong></p>
+            <p>Date Reported: <strong><span id="modal-date-reported"></span></strong></p>
+          </div>
+        </div>
+
+        <div class="officer-handling">
+          <h3 class="section-heading">Officer Handling</h3>
+          <ul>
+            <li>• Officer Handling: <strong><span id="modal-officer-name"></span></strong></li>
+            <li>• Notes: <strong>"<span id="modal-notes"></span>"</strong></li>
+          </ul>
+        </div>
+
+        <div class="claimant-info">
+          <h3 class="section-heading">Claimant Information</h3>
+          <div class="data-list">
+            <p>• Name: <strong><span id="modal-claimant-name"></span></strong></p>
+            <p>• Student ID: <strong><span id="modal-student-id"></span></strong></p>
+            <p>• Claim Completed: <strong><span id="modal-claim-completed"></span></strong></p>
+          </div>
+        </div>
+
+        <div class="verification-checklist">
+          <h3 class="section-heading">Verification Checklist (Locked)</h3>
+          <div class="checklist-items">
+            <p class="checklist-item"><span class="checkbox-indicator">[x]</span> ID verified</p>
+            <p class="checklist-item"><span class="checkbox-indicator">[x]</span> Description matched</p>
+            <p class="checklist-item"><span class="checkbox-indicator">[x]</span> Challenge questions answered</p>
+            <p class="checklist-item"><span class="checkbox-indicator">[x]</span> Officer confirmation done</p>
+            <p class="checklist-item"><span class="checkbox-indicator">[x]</span> Claim form signed</p>
+          </div>
+        </div>
+
+        <div class="button-container">
+          <button class="action-button view-log" onclick="openLogModal()">View Log</button>
+          <button class="action-button back" onclick="closeModal()">Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG MODAL -->
+  <div id="logModal">
+    <div class="modal-content">
+      <h2>Activity Log</h2>
+      <div id="logContent">
+        <!-- Activity log content will be populated here -->
+      </div>
+      <div class="button-container" style="justify-content: center; margin-top: 20px;">
+        <button class="action-button back" onclick="closeLogModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CLAIMANT MODAL -->
+  <div class="modal-backdrop" id="addClaimantModal">
+    <div class="add-claimant-form">
+
+      <div class="header">
+        <h3>Add Claimant Details</h3>
+        <button class="close-button" onclick="document.getElementById('addClaimantModal').style.display = 'none';">&times;</button>
+      </div>
+
+      <div class="content-grid">
+
+        <div class="item-info-selector">
+          <h4 class="section-heading">Item Information (Select Item)</h4>
+
+          <div class="item-selection-row">
+            <label for="item-select">Item:</label>
+            <select id="item-select" class="styled-select" onchange="updateItemInfo()">
+              <option value="default" data-category="" data-reported="">-- Select an Item --</option>
+            </select>
+          </div>
+
+          <div class="item-info-data">
+            <p>Category: <span class="value" id="item-category">Lost Item</span></p>
+            <p>Reported by: <span class="value" id="item-reported">DIGITS</span></p>
+          </div>
+        </div>
+
+        <div class="claimant-inputs">
+          <h4 class="section-heading" style="grid-column: 1 / 3;">Claimant Information</h4>
+
+          <div class="input-group-stacked">
+            <label for="new-claimant-name">Name:</label>
+            <input type="text" id="new-claimant-name" class="styled-input" placeholder="Enter Claimant Name">
+          </div>
+
+          <div class="input-group-stacked">
+            <label for="new-student-id">Student ID:</label>
+            <input type="text" id="new-student-id" class="styled-input" placeholder="Enter Student ID">
+          </div>
+        </div>
+
+        <div class="verification-checklist">
+          <h4 class="section-heading">Verification Checklist</h4>
+
+          <div class="checklist-item">
+            <input type="checkbox" id="check-id">
+            <label for="check-id">ID verified</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="check-desc">
+            <label for="check-desc">Description matched</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="check-qanda">
+            <label for="check-qanda">Challenge questions answered</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="check-officer">
+            <label for="check-officer">Officer confirmation done</label>
+          </div>
+          <div class="checklist-item">
+            <input type="checkbox" id="check-signed">
+            <label for="check-signed">Claim form signed</label>
+          </div>
+        </div>
+
+        <div class="button-container">
+          <button class="action-button submit" onclick="submitAddClaim()">Add Claim</button>
+          <button class="action-button cancel" onclick="document.getElementById('addClaimantModal').style.display = 'none';">Cancel</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Prevent back navigation while logged in
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+        window.history.go(1);
+    };
+
+    console.log("Script loaded");
+    const claimModal = document.getElementById("claimModal");
+    const logModal = document.getElementById("logModal");
+    let currentClaimId = null;
+
+    // Load items into dropdown on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch('/get-all-items')
+        .then(response => response.json())
+        .then(items => {
+          const select = document.getElementById('item-select');
+          items.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.item_id;
+            option.textContent = item.name;
+            option.setAttribute('data-category', item.category);
+            option.setAttribute('data-reported', item.reported_by);
+            select.appendChild(option);
+          });
+        })
+        .catch(error => {
+          console.error('Error loading items:', error);
+        });
+    });
+
+    function updateItemInfo() {
+      const select = document.getElementById('item-select');
+      const selectedOption = select.options[select.selectedIndex];
+      const category = selectedOption.getAttribute('data-category');
+      const reported = selectedOption.getAttribute('data-reported');
+
+      document.getElementById('item-category').textContent = category;
+      document.getElementById('item-reported').textContent = reported;
+    }
+
+    function openClaimModal(claimId) {
+      currentClaimId = claimId;
+      fetch(`/get-claim/${claimId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+          // Populate modal with claim data
+          document.getElementById("modal-item-name").textContent = data.item_name;
+          document.getElementById("modal-category").textContent = data.category;
+          document.getElementById("modal-description").textContent = data.description;
+          document.getElementById("modal-reported-by").textContent = data.reported_by;
+          document.getElementById("modal-date-reported").textContent = data.date_reported;
+          document.getElementById("modal-officer-name").textContent = data.officer_name;
+          document.getElementById("modal-notes").textContent = data.notes || "No notes";
+          document.getElementById("modal-claimant-name").textContent = data.claimant_name;
+          document.getElementById("modal-student-id").textContent = data.student_id;
+          document.getElementById("modal-claim-completed").textContent = data.claim_completed || "Not completed";
+
+          claimModal.style.display = "flex";
+        })
+        .catch(error => {
+          console.error('Error fetching claim details:', error);
+          alert('Error loading claim details');
+        });
+    }
+
+    function openLogModal() {
+      if (!currentClaimId) {
+        alert('No claim selected');
+        return;
+      }
+
+      fetch(`/get-claim-log/${currentClaimId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+
+          const logContent = document.getElementById("logContent");
+          logContent.innerHTML = `<h3 style="color: #FFC300; margin-bottom: 20px;">Activity Log for ${data.item_name}</h3>`;
+
+          if (data.activities && data.activities.length > 0) {
+            const activityList = document.createElement("div");
+            activityList.className = "activity-list";
+
+            data.activities.forEach(activity => {
+              const activityItem = document.createElement("div");
+              activityItem.className = "activity-item";
+
+              activityItem.innerHTML = `
+                <h4>${activity.description}</h4>
+                <p>${activity.details || ''}</p>
+                <p class="activity-timestamp">${activity.timestamp ? new Date(activity.timestamp).toLocaleString() : 'Unknown time'}</p>
+              `;
+
+              activityList.appendChild(activityItem);
+            });
+
+            logContent.appendChild(activityList);
+          } else {
+            logContent.innerHTML += '<div class="no-activities">No activities found for this claim.</div>';
+          }
+
+          logModal.style.display = "flex";
+        })
+        .catch(error => {
+          console.error('Error fetching claim log:', error);
+          alert('Error loading activity log');
+        });
+    }
+
+    function closeLogModal() {
+      logModal.style.display = "none";
+    }
+
+    document.querySelectorAll(".clickable-row").forEach(row => {
+      row.addEventListener("click", () => {
+        const claimId = row.getAttribute("data-claim-id");
+        console.log('Clicking row with claimId:', claimId);
+        openClaimModal(claimId);
+      });
+    });
+
+    function closeModal() {
+      claimModal.style.display = "none";
+    }
+
+    function submitAddClaim() {
+      const claimantName = document.getElementById('new-claimant-name').value.trim();
+      const studentId = document.getElementById('new-student-id').value.trim();
+      const itemSelect = document.getElementById('item-select');
+      const selectedItemId = itemSelect.value;
+
+      if (!claimantName || !studentId) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      if (selectedItemId === 'default') {
+        alert('Please select an item.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('claimant_name', claimantName);
+      formData.append('student_id', studentId);
+      formData.append('item_id', selectedItemId);
+
+      fetch('/add-claim', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          alert('Claim added successfully!');
+          document.getElementById('addClaimantModal').style.display = 'none';
+          // Optionally, reload the page to show the new claim
+          location.reload();
+        } else {
+          alert('Error adding claim: ' + (data.error || 'Unknown error'));
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding claim.');
+      });
+    }
+
+  </script>
+
+</body>
+</html>

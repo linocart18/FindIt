@@ -1,0 +1,314 @@
+
+|<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #001b71;
+      color: white;
+    }
+
+    header {
+      width: 100%;
+      background: #00237f;
+      padding: 15px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo h2 {
+      font-size: 28px;
+      font-weight: bold;
+      color: white;
+      margin: 0;
+    }
+
+    .search-bar input {
+      padding: 10px 20px;
+      width: 300px;
+      border-radius: 20px;
+      border: none;
+    }
+
+    /* Loader overlay */
+    .loader-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,27,113,0.95);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .search {
+      transform-origin: 40% 40%;
+      animation: rotation 3s infinite linear;
+    }
+
+    .search__glass {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border: solid 2px #e3c96f;
+      border-radius: 50%;
+      overflow: hidden;
+      animation: rotation 3s infinite linear reverse;
+      box-shadow: 0 0 20px rgba(227,201,111,0.6);
+      background: #fff;
+    }
+
+    .search__glass__paper__text {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      padding: 100px 20px 0 0px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #001b71;
+      font-weight: bold;
+      animation: rotation 3s infinite linear reverse;
+      text-align: center;
+    }
+
+    .text__highlight {
+      color: #e3c96f;
+    }
+
+    .search__handle {
+      width: 14px;
+      height: 60px;
+      margin: 0 auto;
+      background-color: #e3c96f;
+      border-radius: 0 0 7px 7px;
+      transform-origin: 50% -55px;
+      transform: rotate(-20deg);
+      animation: rotation2 3s infinite cubic-bezier(.4,.5,.6,.5);
+    }
+
+    @keyframes rotation {
+      0% {transform: rotate(0deg)}
+      100% {transform: rotate(360deg)}
+    }
+
+    @keyframes rotation2 {
+      0% {transform: rotate(340deg)}
+      100% {transform: rotate(-20deg)}
+    }
+
+    .main-section {
+      margin-top: 120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 60px 80px;
+      background: linear-gradient(rgba(0,0,70,0.85), rgba(0,0,70,0.85)), url('/static/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      min-height: 80vh;
+      gap: 60px;
+    }
+
+    .info-box {
+      max-width: 500px;
+    }
+
+    .info-box h1 {
+      font-size: 60px;
+      font-weight: bold;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: #e3c96f;
+    }
+
+    .info-box p {
+      font-size: 16px;
+      opacity: 0.9;
+      margin-bottom: 25px;
+    }
+
+    .info-box ul {
+      font-size: 15px;
+      line-height: 1.8;
+      padding-left: 20px;
+    }
+
+    .login-box {
+      width: 380px;
+      padding: 40px;
+      border: 3px solid #e3c96f;
+      border-radius: 20px;
+      background: #001c75dd;
+    }
+
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #e3c96f;
+      font-size: 28px;
+    }
+
+    .login-box label {
+      color: #e3c96f;
+      font-size: 15px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0 20px 0;
+      border-radius: 15px;
+      border: 2px solid #e3c96f;
+      background: transparent;
+      color: white;
+      font-size: 16px;
+    }
+
+    .login-btn {
+      width: 140px;
+      padding: 12px;
+      border-radius: 20px;
+      border: 3px solid #e3c96f;
+      background: transparent;
+      display: block;
+      margin: 20px auto 0 auto;
+      color: #e3c96f;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .main-section {
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+      }
+
+      .info-box {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/" style="text-decoration: none;">
+    <div class="logo">
+      <img src="/static/logo1.png" alt="logo1" height="40">
+      <h2>
+        Find<img src="/static/logo2.png" alt="logo2" height="30" style="vertical-align:middle; margin-left: -12px; margin-top: -20px;">t
+      </h2>
+    </div>
+  </a>
+
+  <div class="search-bar">
+    <input id="searchInput" type="text" placeholder="Search for an item" />
+  </div>
+</header>
+
+<section class="main-section">
+  <div class="info-box">
+    <h1>Find it.<br>Claim it.<br>Secure it.</h1>
+    <p>Verified by your department organizations and the Supreme Student Council.</p>
+
+  </div>
+
+  <div class="login-box">
+  <h2>Admin Login</h2>
+
+  <label>Username</label>
+  <input id="username" type="text" placeholder="Enter Username" />
+
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Enter Password" />
+
+  <button class="login-btn">Login</button>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const loginBtn = document.querySelector(".login-btn");
+
+    loginBtn.addEventListener("click", function () {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      // ✅ Check credentials (case-sensitive)
+      if (username === "admin" && password === "1234") {
+        window.location.href = "/dashboard"; // redirect
+      } else {
+        alert("Invalid username or password. Try again!");
+      }
+    });
+  });
+</script>
+</section>
+
+<!-- Loader overlay -->
+<div class="loader-overlay" id="loader">
+  <div class="search">
+    <div class="search__glass">
+      <div class="search__glass__paper__text">
+        Searching Items...<br>
+        <span class="text__highlight" id="percentComplete">0%</span>
+      </div>
+    </div>
+    <div class="search__handle"></div>
+  </div>
+</div>
+
+<script>
+  const searchInput = document.getElementById("searchInput");
+  const loader = document.getElementById("loader");
+  const percentDom = document.getElementById("percentComplete");
+
+  searchInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (query) {
+        // Show loader
+        loader.style.display = "flex";
+        let percent = 0;
+        const interval = setInterval(() => {
+          percent += Math.random() * 20;
+          if (percent >= 100) {
+            percent = 100;
+            clearInterval(interval);
+            setTimeout(() => {
+              window.location.href = `/home?search=${encodeURIComponent(query)}`;
+            }, 500);
+          }
+          percentDom.textContent = Math.floor(percent) + "%";
+        }, 100);
+      } else {
+        window.location.href = "/home";
+      }
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt Admin - Edit Claim</title>
+
+    <style>
+        /* Variables for easy color changes */
+        :root {
+            --primary-blue: #1C007E; /* Dark blue background */
+            --accent-blue: #0E004B;  /* Slightly darker blue for inner elements */
+            --accent-gold: #FFC300;  /* Yellow/Gold border color */
+            --text-color: #FFFFFF;   /* White text */
+        }
+
+        body {
+            background-color: var(--accent-blue); /* A darker blue for the page background */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- Modal/Form Container --- */
+        .edit-claim-details-form {
+            background-color: var(--primary-blue);
+            width: 90%;
+            max-width: 800px;
+            padding: 20px;
+            border: 3px solid var(--accent-gold);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            color: var(--text-color);
+        }
+
+        /* --- Header Section --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h3 {
+            margin: 0;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        /* --- Form Fields Section --- */
+        .form-fields {
+            display: grid;
+            /* Create a grid for input rows: label, then the input itself */
+            grid-template-columns: auto 1fr;
+            gap: 15px 10px; /* Vertical and horizontal gap between grid items */
+            align-items: center;
+        }
+
+        .input-row {
+            display: contents; /* Makes the children act as if they are direct children of the grid */
+        }
+
+        .input-row label,
+        .status-group label:first-child,
+        .officer-group label,
+        .notes-group label {
+            text-align: right;
+            padding-right: 10px;
+            white-space: nowrap; /* Prevents labels from wrapping */
+            color: #e3c96f;
+        }
+
+        .styled-input {
+            background-color: var(--primary-blue);
+            border: 2px solid var(--accent-gold);
+            color: var(--text-color);
+            padding: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 5px;
+        }
+
+        /* Adjusting the grid layout for specific multi-element rows */
+        .status-and-officer {
+            grid-column: 2 / 3; /* Span the whole input column */
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-and-officer label {
+            text-align: left !important; /* Override the right alignment for inputs in this row */
+            padding-right: 0 !important;
+        }
+
+        .status-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .officer-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .officer-group .styled-input {
+            flex-grow: 1;
+        }
+
+        /* --- Status Toggle Styling (Pending/Claimed) --- */
+        .status-toggle-container {
+            display: flex;
+            border: 2px solid var(--accent-gold);
+            border-radius: 5px;
+            overflow: hidden; /* Keeps the inner buttons flush with the container border */
+            align-items: center;
+        }
+
+        .status-toggle-container input[type="radio"] {
+            display: none; /* Hide the actual radio buttons */
+        }
+
+        .status-button {
+            padding: 5px 15px;
+            cursor: pointer;
+            background-color: var(--primary-blue);
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        /* Style for the currently selected status */
+        .status-toggle-container input[type="radio"]:checked + .status-button {
+            background-color: var(--accent-gold);
+            color: var(--primary-blue); /* Text color changes to dark blue */
+            font-weight: bold;
+        }
+
+        /* --- Notes Section --- */
+        .notes-row {
+            grid-column: 1 / 3; /* Span both label and input columns */
+            display: flex;
+            align-items: flex-start; /* Align label to the top of the textarea */
+            gap: 10px;
+            margin-top: 15px; /* Add some space above the notes */
+        }
+
+        .notes-row label {
+            padding-top: 10px; /* Align label with the top of the textarea */
+        }
+
+        .styled-textarea {
+            resize: none;
+            height: 150px; /* Tall box as shown in image */
+            background-color: var(--primary-blue);
+            border: 3px solid var(--accent-gold); /* Thicker border for the big box */
+            color: var(--text-color);
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 5px;
+            flex-grow: 1;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            grid-column: 1 / 3;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #e3c96f;
+            color: #00237f;
+        }
+
+        .save-btn:hover {
+            background: #ffd700;
+            color: #00237f;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            color: #00237f;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .cancel-btn:hover {
+            background: #999;
+        }
+
+        /* Media query for smaller screens (e.g., mobile) */
+        @media (max-width: 650px) {
+            .form-fields {
+                grid-template-columns: 1fr; /* Stack everything into a single column */
+            }
+
+            .input-row {
+                grid-column: 1 / 2;
+                display: block; /* Revert to block layout for single column */
+            }
+
+            .input-row label,
+            .status-group label:first-child,
+            .officer-group label,
+            .notes-group label {
+                text-align: left; /* Align labels left on mobile */
+                padding-right: 0;
+                display: block; /* Make labels take up a full line */
+                margin-bottom: 5px;
+            }
+
+            .status-and-officer {
+                flex-direction: column; /* Stack status and officer */
+                align-items: flex-start;
+                gap: 15px;
+                grid-column: 1 / 2;
+            }
+
+            .status-group, .officer-group {
+                width: 100%;
+            }
+
+            .notes-row {
+                grid-column: 1 / 2;
+                flex-direction: column; /* Stack notes label and content */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="edit-claim-details-form">
+    <form action="/update-claim" method="POST">
+        <input type="hidden" name="claim_id" value="{{ claim.claim_id }}">
+        <div class="header">
+            <h3>Edit Claim</h3>
+            <a href="/claim-management" class="close-button">Cancel</a>
+        </div>
+
+        <div class="form-fields">
+
+            <div class="input-row">
+                <label for="claimant-name">Claimant Name:</label>
+                <input type="text" id="claimant-name" name="claimant_name" class="styled-input" value="{{ claim.claimant_name }}">
+            </div>
+
+            <div class="input-row">
+                <label for="student-id">Student ID:</label>
+                <input type="text" id="student-id" name="student_id" class="styled-input" value="{{ claim.student_id }}">
+            </div>
+
+            <div class="status-and-officer">
+
+                <div class="input-group status-group">
+                    <label>Status:</label>
+                    <select name="status" class="styled-input">
+                        <option value="Pending" {% if claim.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Claimed" {% if claim.status == 'Claimed' %}selected{% endif %}>Claimed</option>
+                    </select>
+                </div>
+
+                <div class="input-group officer-group">
+                    <label for="officer-name">Officer Name:</label>
+                    <input type="text" id="officer-name" name="officer_name" class="styled-input" value="{{ claim.officer_name }}">
+                </div>
+            </div>
+
+            <div class="notes-row">
+                <label for="notes">Notes:</label>
+                <textarea id="notes" name="notes" class="styled-textarea">{{ claim.notes }}</textarea>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="btn save-btn">Save Changes</button>
+                <a href="/claim-management" class="btn cancel-btn">Cancel</a>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
